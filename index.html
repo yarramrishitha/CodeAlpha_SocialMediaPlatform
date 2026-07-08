@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ConnectMe - Social Media</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0f;
+      --card: #13131a;
+      --border: #2a2a3a;
+      --accent: #6c63ff;
+      --accent2: #a78bfa;
+      --green: #00f5a0;
+      --red: #ff4d6d;
+      --yellow: #ffd60a;
+      --text: #e8e8f0;
+      --muted: #666680;
+      --white: #ffffff;
+    }
+    body { font-family: 'Poppins', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* ── Navbar ── */
+    nav {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .logo { font-size: 20px; font-weight: 700; color: var(--white); }
+    .logo span { color: var(--accent2); }
+    .nav-links { display: flex; gap: 8px; }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover, .nav-btn.active { border-color: var(--accent); color: var(--accent); }
+    .nav-btn.logout { border-color: var(--red); color: var(--red); }
+
+    /* ── Pages ── */
+    .page { display: none; max-width: 680px; margin: 0 auto; padding: 28px 16px; }
+    .page.active { display: block; }
+
+    /* ── Auth ── */
+    .auth-wrap {
+      max-width: 400px; margin: 40px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px;
+    }
+    .auth-wrap h2 { font-size: 24px; color: var(--white); margin-bottom: 6px; }
+    .auth-wrap p { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+    label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    input, textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+      resize: none;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+    .btn-auth {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: var(--white); border: none; border-radius: 10px;
+      padding: 12px; font-family: 'Poppins', sans-serif;
+      font-size: 15px; font-weight: 600; cursor: pointer; width: 100%;
+      margin-top: 6px; transition: all 0.2s;
+    }
+    .btn-auth:hover { opacity: 0.88; }
+    .auth-switch { text-align: center; margin-top: 16px; font-size: 13px; color: var(--muted); }
+    .auth-switch a { color: var(--accent2); cursor: pointer; }
+
+    /* ── Post Card ── */
+    .post-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+
+    .post-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .avatar {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: var(--white); flex-shrink: 0;
+    }
+    .post-meta { flex: 1; }
+    .post-author { font-size: 14px; font-weight: 600; color: var(--white); }
+    .post-time { font-size: 11px; color: var(--muted); }
+    .post-content { font-size: 15px; color: var(--text); line-height: 1.6; margin-bottom: 16px; }
+
+    .post-actions { display: flex; gap: 8px; border-top: 1px solid var(--border); padding-top: 14px; }
+    .action-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 6px 14px;
+      border-radius: 8px;
+      transition: all 0.2s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .action-btn:hover { background: rgba(108,99,255,0.1); color: var(--accent2); }
+    .action-btn.liked { color: var(--red); }
+    .action-btn.liked:hover { background: rgba(255,77,109,0.1); }
+
+    /* ── Comments ── */
+    .comments-wrap { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 14px; }
+    .comment-item {
+      display: flex; gap: 10px;
+      margin-bottom: 10px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .comment-avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: var(--white); flex-shrink: 0;
+    }
+    .comment-body { flex: 1; }
+    .comment-author { font-size: 12px; font-weight: 600; color: var(--accent2); margin-bottom: 2px; }
+    .comment-text { font-size: 13px; color: var(--text); }
+
+    .comment-input-wrap { display: flex; gap: 8px; margin-top: 10px; }
+    .comment-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      padding: 8px 12px;
+      outline: none;
+    }
+    .comment-input:focus { border-color: var(--accent); }
+    .btn-comment {
+      background: var(--accent);
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-comment:hover { opacity: 0.85; }
+
+    /* ── Create Post ── */
+    .create-post {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .create-post h3 { font-size: 15px; color: var(--white); margin-bottom: 12px; }
+    .btn-post {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: var(--white);
+      border: none;
+      border-radius: 10px;
+      padding: 11px 24px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.2s;
+    }
+    .btn-post:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    /* ── Profile Page ── */
+    .profile-header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .profile-avatar {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; font-weight: 700; color: var(--white);
+      margin: 0 auto 16px;
+    }
+    .profile-name { font-size: 22px; font-weight: 700; color: var(--white); margin-bottom: 4px; }
+    .profile-email { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .profile-stats { display: flex; justify-content: center; gap: 32px; }
+    .profile-stat { text-align: center; }
+    .profile-stat-val { font-size: 22px; font-weight: 700; color: var(--accent2); }
+    .profile-stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ── People Page ── */
+    .people-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .people-info { flex: 1; }
+    .people-name { font-size: 15px; font-weight: 600; color: var(--white); }
+    .people-posts { font-size: 12px; color: var(--muted); }
+    .btn-follow {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 8px;
+      padding: 7px 18px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-follow:hover, .btn-follow.following {
+      background: var(--accent);
+      color: var(--white);
+    }
+
+    /* ── Section Title ── */
+    .section-title { font-size: 18px; font-weight: 700; color: var(--white); margin-bottom: 20px; }
+    .empty { text-align: center; color: var(--muted); padding: 40px; font-size: 14px; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 28px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--card); border: 1px solid var(--accent);
+      color: var(--accent); padding: 10px 20px; border-radius: 8px;
+      font-size: 13px; opacity: 0; transition: all 0.3s ease;
+      pointer-events: none; z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav>
+  <div class="logo">Connect<span>Me</span></div>
+  <div class="nav-links" id="nav-links">
+    <button class="nav-btn active" onclick="showPage('feed')">🏠 Feed</button>
+    <button class="nav-btn" onclick="showPage('people')">👥 People</button>
+    <button class="nav-btn" onclick="showPage('profile')">👤 Profile</button>
+    <button class="nav-btn logout" onclick="logoutUser()">Logout</button>
+  </div>
+</nav>
+
+<!-- FEED PAGE -->
+<div class="page active" id="page-feed">
+  <div class="create-post" id="create-post-wrap">
+    <h3>✍️ What's on your mind?</h3>
+    <textarea id="post-input" rows="3" placeholder="Share something with the world..."></textarea>
+    <button class="btn-post" onclick="createPost()">📢 Post</button>
+  </div>
+  <p class="section-title">📰 Latest Posts</p>
+  <div id="posts-list"></div>
+</div>
+
+<!-- PEOPLE PAGE -->
+<div class="page" id="page-people">
+  <p class="section-title">👥 Discover People</p>
+  <div id="people-list"></div>
+</div>
+
+<!-- PROFILE PAGE -->
+<div class="page" id="page-profile">
+  <div class="profile-header" id="profile-header"></div>
+  <p class="section-title">My Posts</p>
+  <div id="my-posts-list"></div>
+</div>
+
+<!-- LOGIN PAGE -->
+<div class="page" id="page-login">
+  <div class="auth-wrap">
+    <h2>👋 Login</h2>
+    <p>Welcome back to ConnectMe</p>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="you@email.com"/>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-password" placeholder="••••••••"/>
+    </div>
+    <button class="btn-auth" onclick="loginUser()">Login →</button>
+    <p class="auth-switch">No account? <a onclick="showPage('register')">Register here</a></p>
+  </div>
+</div>
+
+<!-- REGISTER PAGE -->
+<div class="page" id="page-register">
+  <div class="auth-wrap">
+    <h2>🚀 Join ConnectMe</h2>
+    <p>Create your account today</p>
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="reg-name" placeholder="Your name"/>
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="reg-email" placeholder="you@email.com"/>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="reg-password" placeholder="Min 6 characters"/>
+    </div>
+    <button class="btn-auth" onclick="registerUser()">Create Account →</button>
+    <p class="auth-switch">Have account? <a onclick="showPage('login')">Login here</a></p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── State ──
+  let users    = JSON.parse(localStorage.getItem('cm_users')   || '[]');
+  let posts    = JSON.parse(localStorage.getItem('cm_posts')   || '[]');
+  let follows  = JSON.parse(localStorage.getItem('cm_follows') || '[]');
+  let currentUser = JSON.parse(localStorage.getItem('cm_current') || 'null');
+
+  // ── Init ──
+  window.onload = function() {
+    if (!currentUser) {
+      hideNav();
+      showPage('login');
+    } else {
+      showNav();
+      showPage('feed');
+    }
+  };
+
+  // ── Nav ──
+  function showNav()  { document.getElementById('nav-links').style.display = 'flex'; }
+  function hideNav()  { document.getElementById('nav-links').style.display = 'none'; }
+
+  // ── Page Navigation ──
+  function showPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    document.querySelectorAll('.nav-btn:not(.logout)').forEach(b => b.classList.remove('active'));
+    if (page === 'feed')    { document.querySelectorAll('.nav-btn')[0].classList.add('active'); renderPosts(); }
+    if (page === 'people')  { document.querySelectorAll('.nav-btn')[1].classList.add('active'); renderPeople(); }
+    if (page === 'profile') { document.querySelectorAll('.nav-btn')[2].classList.add('active'); renderProfile(); }
+    window.scrollTo(0, 0);
+  }
+
+  // ── Auth ──
+  function registerUser() {
+    const name     = document.getElementById('reg-name').value.trim();
+    const email    = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value;
+    if (!name || !email || !password) { showToast('Fill all fields!'); return; }
+    if (password.length < 6) { showToast('Password min 6 chars!'); return; }
+    if (users.find(u => u.email === email)) { showToast('Email already exists!'); return; }
+    users.push({ id: Date.now(), name, email, password });
+    localStorage.setItem('cm_users', JSON.stringify(users));
+    showToast('Account created! Login now ✅');
+    showPage('login');
+  }
+
+  function loginUser() {
+    const email    = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    if (!email || !password) { showToast('Fill all fields!'); return; }
+    const user = users.find(u => u.email === email && u.password === password);
+    if (!user) { showToast('Wrong email or password!'); return; }
+    currentUser = user;
+    localStorage.setItem('cm_current', JSON.stringify(currentUser));
+    showNav();
+    showToast(`Welcome, ${user.name}! 👋`);
+    showPage('feed');
+  }
+
+  function logoutUser() {
+    currentUser = null;
+    localStorage.removeItem('cm_current');
+    hideNav();
+    showToast('Logged out!');
+    showPage('login');
+  }
+
+  // ── Create Post ──
+  function createPost() {
+    if (!currentUser) { showPage('login'); return; }
+    const content = document.getElementById('post-input').value.trim();
+    if (!content) { showToast('Write something first!'); return; }
+    const post = {
+      id: Date.now(),
+      userId: currentUser.id,
+      author: currentUser.name,
+      content,
+      likes: [],
+      comments: [],
+      time: new Date().toLocaleString('en-IN')
+    };
+    posts.unshift(post);
+    localStorage.setItem('cm_posts', JSON.stringify(posts));
+    document.getElementById('post-input').value = '';
+    renderPosts();
+    showToast('Post shared! 📢');
+  }
+
+  // ── Render Posts ──
+  function renderPosts() {
+    const el = document.getElementById('posts-list');
+    if (posts.length === 0) {
+      el.innerHTML = '<div class="empty">No posts yet. Be the first to post! ✍️</div>';
+      return;
+    }
+    el.innerHTML = posts.map(post => renderPostCard(post)).join('');
+  }
+
+  function renderPostCard(post) {
+    const liked    = currentUser && post.likes.includes(currentUser.id);
+    const likeText = liked ? '❤️' : '🤍';
+    const comments = post.comments.map(c => `
+      <div class="comment-item">
+        <div class="comment-avatar">${c.author[0].toUpperCase()}</div>
+        <div class="comment-body">
+          <div class="comment-author">${c.author}</div>
+          <div class="comment-text">${c.text}</div>
+        </div>
+      </div>
+    `).join('');
+
+    return `
+      <div class="post-card" id="post-${post.id}">
+        <div class="post-header">
+          <div class="avatar">${post.author[0].toUpperCase()}</div>
+          <div class="post-meta">
+            <div class="post-author">${post.author}</div>
+            <div class="post-time">${post.time}</div>
+          </div>
+        </div>
+        <div class="post-content">${post.content}</div>
+        <div class="post-actions">
+          <button class="action-btn ${liked ? 'liked' : ''}" onclick="toggleLike(${post.id})">
+            ${likeText} ${post.likes.length} Likes
+          </button>
+          <button class="action-btn" onclick="toggleComments(${post.id})">
+            💬 ${post.comments.length} Comments
+          </button>
+        </div>
+        <div class="comments-wrap" id="comments-${post.id}" style="display:none">
+          <div id="comments-list-${post.id}">${comments}</div>
+          <div class="comment-input-wrap">
+            <input class="comment-input" id="comment-input-${post.id}" placeholder="Write a comment..."/>
+            <button class="btn-comment" onclick="addComment(${post.id})">Send</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ── Toggle Like ──
+  function toggleLike(postId) {
+    if (!currentUser) { showPage('login'); return; }
+    const post = posts.find(p => p.id === postId);
+    if (!post) return;
+    const idx = post.likes.indexOf(currentUser.id);
+    if (idx === -1) {
+      post.likes.push(currentUser.id);
+    } else {
+      post.likes.splice(idx, 1);
+    }
+    localStorage.setItem('cm_posts', JSON.stringify(posts));
+    renderPosts();
+  }
+
+  // ── Toggle Comments ──
+  function toggleComments(postId) {
+    const el = document.getElementById('comments-' + postId);
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  }
+
+  // ── Add Comment ──
+  function addComment(postId) {
+    if (!currentUser) { showPage('login'); return; }
+    const input = document.getElementById('comment-input-' + postId);
+    const text  = input.value.trim();
+    if (!text) return;
+    const post = posts.find(p => p.id === postId);
+    post.comments.push({ author: currentUser.name, text, time: new Date().toLocaleTimeString() });
+    localStorage.setItem('cm_posts', JSON.stringify(posts));
+    input.value = '';
+    renderPosts();
+    setTimeout(() => {
+      const el = document.getElementById('comments-' + postId);
+      if (el) el.style.display = 'block';
+    }, 50);
+  }
+
+  // ── Render People ──
+  function renderPeople() {
+    const el = document.getElementById('people-list');
+    const others = users.filter(u => u.id !== currentUser?.id);
+    if (others.length === 0) {
+      el.innerHTML = '<div class="empty">No other users yet. Invite friends! 👥</div>';
+      return;
+    }
+    el.innerHTML = others.map(u => {
+      const isFollowing = follows.some(f => f.followerId === currentUser?.id && f.followingId === u.id);
+      const userPosts = posts.filter(p => p.userId === u.id).length;
+      return `
+        <div class="people-card">
+          <div class="avatar">${u.name[0].toUpperCase()}</div>
+          <div class="people-info">
+            <div class="people-name">${u.name}</div>
+            <div class="people-posts">${userPosts} posts</div>
+          </div>
+          <button class="btn-follow ${isFollowing ? 'following' : ''}" onclick="toggleFollow(${u.id})">
+            ${isFollowing ? '✅ Following' : '+ Follow'}
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ── Toggle Follow ──
+  function toggleFollow(userId) {
+    if (!currentUser) { showPage('login'); return; }
+    const idx = follows.findIndex(f => f.followerId === currentUser.id && f.followingId === userId);
+    if (idx === -1) {
+      follows.push({ followerId: currentUser.id, followingId: userId });
+      showToast('Following! ✅');
+    } else {
+      follows.splice(idx, 1);
+      showToast('Unfollowed');
+    }
+    localStorage.setItem('cm_follows', JSON.stringify(follows));
+    renderPeople();
+  }
+
+  // ── Render Profile ──
+  function renderProfile() {
+    if (!currentUser) return;
+    const myPosts     = posts.filter(p => p.userId === currentUser.id);
+    const myFollowing = follows.filter(f => f.followerId === currentUser.id).length;
+    const myFollowers = follows.filter(f => f.followingId === currentUser.id).length;
+
+    document.getElementById('profile-header').innerHTML = `
+      <div class="profile-avatar">${currentUser.name[0].toUpperCase()}</div>
+      <div class="profile-name">${currentUser.name}</div>
+      <div class="profile-email">${currentUser.email}</div>
+      <div class="profile-stats">
+        <div class="profile-stat">
+          <div class="profile-stat-val">${myPosts.length}</div>
+          <div class="profile-stat-label">Posts</div>
+        </div>
+        <div class="profile-stat">
+          <div class="profile-stat-val">${myFollowers}</div>
+          <div class="profile-stat-label">Followers</div>
+        </div>
+        <div class="profile-stat">
+          <div class="profile-stat-val">${myFollowing}</div>
+          <div class="profile-stat-label">Following</div>
+        </div>
+      </div>
+    `;
+
+    const myPostsEl = document.getElementById('my-posts-list');
+    if (myPosts.length === 0) {
+      myPostsEl.innerHTML = '<div class="empty">No posts yet. Share something! ✍️</div>';
+    } else {
+      myPostsEl.innerHTML = myPosts.map(p => renderPostCard(p)).join('');
+    }
+  }
+
+  // ── Toast ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>
